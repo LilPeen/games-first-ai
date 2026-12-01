@@ -1,0 +1,10 @@
+{
+  "BusyPercent": 50,
+  "CalmPercent": 25,
+  "BusyMinutes": 2,
+  "CalmMinutes": 5,
+  "OllamaTask": "GamesFirstAI Ollama",
+  "ExtraTasks": [],
+  "OwnProcessPaths": [],
+  "PauseApps": ["obs64", "obs32", "Streamlabs OBS", "Streamlabs Desktop", "XSplit.Core", "Elgato.Studio", "4KCaptureUtility", "GameCapture", "NVIDIA Broadcast"]
+}

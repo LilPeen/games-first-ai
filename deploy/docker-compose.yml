@@ -1,0 +1,17 @@
+# Run from the repo root:  docker compose -f deploy/docker-compose.yml up -d
+# Needs router/config.toml (copy router/config.example.toml).
+services:
+  router:
+    image: python:3.12-alpine
+    container_name: games-first-ai-router
+    command: ["python", "-u", "/app/router.py", "/app/config.toml"]
+    volumes:
+      - ../router/router.py:/app/router.py:ro
+      - ../router/config.toml:/app/config.toml:ro
+    # host networking so Wake-on-LAN broadcasts reach the LAN. If you don't use wake_on_demand you can switch to
+    # bridge networking and publish the ports instead:
+    #   ports: ["11440:11440", "11441:11441"]
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      options: {max-size: "5m", max-file: "2"}

@@ -1,0 +1,21 @@
+# systemd unit. Install:
+#   sudo mkdir -p /opt/games-first-ai && sudo cp router/router.py router/config.toml /opt/games-first-ai/
+#   sudo cp deploy/games-first-ai-router.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now games-first-ai-router
+[Unit]
+Description=games-first-ai router (Ollama API in front of several GPUs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u /opt/games-first-ai/router.py /opt/games-first-ai/config.toml
+Restart=always
+RestartSec=5
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

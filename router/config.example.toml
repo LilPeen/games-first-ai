@@ -1,0 +1,63 @@
+# games-first-ai router config. Copy to config.toml and edit.
+# Placeholders: gaming-pc-1.lan etc. are your PCs' DNS names or LAN addresses.
+
+listen = "0.0.0.0"
+port = 11440            # point your apps here as if it were Ollama
+batch_port = 11441      # background lane (uses batch_priority); 0 = off
+check_every = 15        # seconds between /api/tags health checks
+sick_minutes = 15       # a node that fails a real request sits out this long
+stuck_seconds = 300     # a node with a request unanswered this long gets no new ones
+request_timeout = 600   # seconds to wait for a node to start answering
+
+[wake]
+wait_seconds = 120              # after a magic packet, wait this long for Ollama before giving up (cold boots are slow)
+min_interval_seconds = 600      # don't re-send to the same node more often than this
+broadcast = "255.255.255.255"   # default broadcast address for magic packets
+
+# Nodes: higher priority is tried first; ties go to more VRAM.
+# group: give two URLs of one machine (e.g. cable + Wi-Fi) the same group and only the first one that is up is used.
+
+[[nodes]]
+name = "big-gpu"
+url = "http://gaming-pc-1.lan:11434"
+vram_gb = 32
+priority = 100
+batch_priority = 50
+
+[[nodes]]
+name = "guest-box"              # a PC nobody games on: good for overnight jobs
+url = "http://guest-pc.lan:11434"
+vram_gb = 24
+priority = 90
+batch_priority = 200            # first in the background lane
+wake_on_demand = true           # wake it when nothing else has the model
+wol_mac = ""                    # the NIC address, six hex pairs: "xx:xx:xx:xx:xx:xx"
+# wol_broadcast = "192.168.1.255"
+
+[[nodes]]
+name = "desk-pc"
+url = "http://gaming-pc-2.lan:11434"
+vram_gb = 16
+priority = 80
+group = "desk-pc"
+
+[[nodes]]
+name = "desk-pc-wifi"           # same PC over Wi-Fi: used only when the cable entry is down
+url = "http://gaming-pc-2-wifi.lan:11434"
+vram_gb = 16
+priority = 79
+group = "desk-pc"
+
+[[nodes]]
+name = "server"                 # always-on box with a small card: last resort
+url = "http://server.lan:11434"
+vram_gb = 8
+priority = 0
+batch_priority = 0
+
+# Virtual models: one name for apps, a list of real models (best first). Each node uses the first one it has, so
+# keep model names identical across PCs (pull the same tags everywhere).
+[virtual]
+"local-text"   = ["qwen3:32b", "qwen3:14b", "qwen3:8b"]
+"local-vision" = ["qwen3-vl:30b-a3b-instruct", "qwen3-vl:8b-instruct"]
+"local-chat"   = ["gpt-oss:20b", "qwen3:14b", "qwen3:8b"]

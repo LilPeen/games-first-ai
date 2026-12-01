@@ -1,0 +1,4 @@
+router/config.toml
+__pycache__/
+*.pyc
+windows/guard.json
